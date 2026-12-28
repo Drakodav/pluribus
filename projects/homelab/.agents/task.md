@@ -85,3 +85,18 @@
 ## Backlog / Future Quality-of-Life
 - [x] Unified remote access entry point: deployed **Nexterm** (`remote.apps.vlmd.cc`, `nexterm/aio:latest`, Coolify `homelab-core` UUID `j4t87xz8tohe5dlzgc1oozal`, `/opt/homelab/nexterm:/app/data`) behind Authentik OIDC restricted to `authentik Admins` (local password login disabled), with `tmux` across `aperio`/`macerator`/`condensor-mini-m4`, encrypted Homelab SSH identities, and pre-wired SSH + Mac Mini M4 VNC (`10.10.0.4:5900`) entries
 - [ ] Optional native-speed roaming access: install **Tailscale** across Mac Air, Mac Mini, `macerator`, `aperio`, and Pixel 9a for native macOS Screen Sharing, **Termius** SSH + `tmux`, and optional **RustDesk** mobile GUI control (including reaching the Mac Air from anywhere)
+
+## Architecture Review — Future Options (Undecided / Exploratory)
+> *Notes from post-Phase 8 review. None of these are committed decisions — keep as low-pressure options to revisit whenever convenient.*
+
+### Resilience & Risk Reduction (Highest ROI)
+- [ ] **Automated off-node backups for `/opt/homelab/`**: protect Immich photos (29k+ assets), Authentik, Home Assistant, Affine, Kimai, LXB client DB, Coolify DB, and Nexterm DB against single-drive failure on `macerator` (e.g., Coolify scheduled S3 DB backups to Backblaze B2 / Cloudflare R2 + nightly `restic`/`rsync` to Mac Mini M4 external drive or B2)
+- [ ] **`macerator` 24/7 laptop battery hygiene**: verify Dell BIOS battery charge limit (*Primarily AC Use* / 50–80% cap) or disconnect battery to prevent swelling under continuous AC load
+- [ ] **OCI Always-Free reclamation guard (`aperio`)**: consider upgrading OCI account to Pay-As-You-Go (still \$0/mo within Always-Free limits) to avoid Oracle idle-instance reclamation
+- [ ] **Break-glass recovery credentials**: verify password manager stores offline-accessible `aperio` public IP + SSH key, Coolify local root email/password, and Authentik `akadmin` recovery credentials in case Authentik or `macerator` goes down while away
+
+### Optional Simplification / De-Cluttering
+- [ ] **Retire Consul (`consul-server` + `macerator` agent)**: currently only routes `coolify.vlmd.cc` (`8000`, `6001`, `6002`); could be replaced by ~12 static Traefik labels on `aperio`, removing 2 containers and the last CLI-to-gateway Consul dependency
+- [ ] **Freeze / slim down Python CLI orchestrator**: keep `nodes/aperio/` (Terraform + gateway Compose) and docs as disaster-recovery IaC; avoid investing further effort into CLI service orchestration now that all 12 workloads live in Coolify
+- [ ] **Decide `condensor-mini-m4` role**: either move lightweight ARM64 workloads onto it, or intentionally leave it as dedicated local AI/MLX + backup target without forcing Coolify apps onto it
+- [ ] **Gateway / Proxy topology note (`aperio` vs `macerator` Traefik)**: Coolify's built-in Traefik proxy discovers containers via each server's local Docker socket, so moving Coolify's proxy to `aperio` wouldn't auto-route containers on `macerator` without manual dynamic routes (or exposing `macerator`'s Docker socket over WireGuard). Keeping `coolify-proxy` on `macerator` behind `aperio`'s `*.apps.vlmd.cc` / `*.web.vlmd.cc` wildcard proxy remains the simplest zero-touch option unless services move onto `aperio` itself
