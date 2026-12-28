@@ -76,14 +76,13 @@ def test_node_run_portal_with_extra_args():
                 "macerator",
                 "restart",
                 "--svc",
-                "home-assistant",
+                "coolify",
             ],
         )
         assert res.exit_code == 0
         cmd = mock_run.call_args[0][0]
         assert any(
-            "cd ~/projects/homelab/ && uv run homelab host restart --svc home-assistant"
-            in arg
+            "cd ~/projects/homelab/ && uv run homelab host restart --svc coolify" in arg
             for arg in cmd
         )
 

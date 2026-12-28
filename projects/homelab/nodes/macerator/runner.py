@@ -15,7 +15,6 @@ from services.registry import get_service
 
 ORDERED_SERVICES = [
     "consul",
-    "home-assistant",
     "coolify",
 ]
 
@@ -154,8 +153,7 @@ class MaceratorRunner(BaseNodeRunner):
 
     def _resolve_targets(self, service_name: str | None = None) -> list[BaseService]:
         if service_name:
-            # Handle alias 'ha'
-            canonical = "home-assistant" if service_name == "ha" else service_name
+            canonical = "coolify" if service_name == "paas" else service_name
             if canonical not in ORDERED_SERVICES:
                 valid = ", ".join(ORDERED_SERVICES)
                 raise ValueError(

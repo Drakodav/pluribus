@@ -49,16 +49,16 @@ def test_consul_service_payload_builder():
     topo = HomelabTopology.load()
 
     client = ConsulClient()
-    svc = topo.services["home-assistant"]
+    svc = topo.services["coolify"]
     node = topo.nodes["macerator"]
 
-    payload = client.build_service_payload("home-assistant", svc, "macerator", node)
-    assert payload["ID"] == "home-assistant-macerator"
+    payload = client.build_service_payload("coolify", svc, "macerator", node)
+    assert payload["ID"] == "coolify-macerator"
     assert payload["Address"] == "10.10.0.2"
-    assert payload["Port"] == 8123
+    assert payload["Port"] == 8000
     assert "exposure=public" in payload["Tags"]
     assert "Check" in payload
-    assert "10.10.0.2:8123/manifest.json" in payload["Check"]["HTTP"]
+    assert "10.10.0.2:8000/" in payload["Check"]["HTTP"]
 
 
 def test_ssh_command_builder_proxyjump():

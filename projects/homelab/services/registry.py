@@ -2,18 +2,11 @@
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
 
 from services.base import BaseService
 from services.consul.service import ConsulService
 from services.coolify.service import CoolifyService
-
-
-def _get_home_assistant_class() -> type[BaseService]:
-    mod = importlib.import_module("services.home-assistant.service")
-    return mod.HomeAssistantService  # type: ignore[no-any-return]
-
 
 SERVICE_CLASSES: dict[str, type[BaseService]] = {
     "consul": ConsulService,
@@ -21,7 +14,6 @@ SERVICE_CLASSES: dict[str, type[BaseService]] = {
 }
 
 SERVICE_ALIASES: dict[str, str] = {
-    "ha": "home-assistant",
     "paas": "coolify",
 }
 
@@ -35,14 +27,10 @@ def get_service(name: str, project_root: Path | None = None) -> BaseService:
     """Instantiate and return a service by name or alias."""
     root = project_root or get_default_project_root()
     canonical_name = SERVICE_ALIASES.get(name, name)
-
-    if canonical_name == "home-assistant":
-        service_cls = _get_home_assistant_class()
-    else:
-        service_cls = SERVICE_CLASSES.get(canonical_name)
+    service_cls = SERVICE_CLASSES.get(canonical_name)
 
     if not service_cls:
-        available = sorted([*SERVICE_CLASSES.keys(), "home-assistant"])
+        available = sorted(SERVICE_CLASSES.keys())
         valid_names = ", ".join(available)
         raise ValueError(
             f"Unknown service: '{name}'. Available services: {valid_names}"
@@ -55,10 +43,6 @@ def get_service(name: str, project_root: Path | None = None) -> BaseService:
 def get_all_services(project_root: Path | None = None) -> dict[str, BaseService]:
     """Instantiate and return all registered services keyed by canonical name."""
     root = project_root or get_default_project_root()
-    services: dict[str, BaseService] = {
+    return {
         name: cls(root / "services" / name) for name, cls in SERVICE_CLASSES.items()
     }
-    services["home-assistant"] = _get_home_assistant_class()(
-        root / "services" / "home-assistant"
-    )
-    return services

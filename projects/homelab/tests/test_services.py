@@ -23,12 +23,10 @@ def test_service_registry_resolution():
     expected_services = {
         "consul",
         "coolify",
-        "home-assistant",
     }
     assert set(services.keys()) == expected_services
 
     # Verify alias resolution
-    assert get_service("ha").name == "home-assistant"
     assert get_service("paas").name == "coolify"
 
     # Verify invalid service raises ValueError
@@ -79,16 +77,18 @@ def test_runtime_info_detection():
 
 def test_traefik_tags_generation():
     """Verify Traefik router, TLS, entrypoints, and middleware tag generation."""
-    ha = get_service("home-assistant")
-    tags = ha.get_traefik_tags("vlmd.cc")
+    public_svc = ComposeService(Path("/mock/public"))
+    public_svc.name = "demo"
+    public_svc.role = "app"
+    public_svc.subdomain = "demo"
+    public_svc.upstream_port = 8080
+    public_svc.exposure = "public"
+    tags = public_svc.get_traefik_tags("vlmd.cc")
     assert "traefik.enable=true" in tags
-    assert (
-        "traefik.http.routers.home-assistant.rule=Host(`home-assistant.vlmd.cc`)"
-        in tags
-    )
-    assert "traefik.http.routers.home-assistant.entrypoints=websecure" in tags
-    assert "traefik.http.routers.home-assistant.tls.certresolver=myresolver" in tags
-    assert "traefik.http.services.home-assistant.loadbalancer.server.port=8123" in tags
+    assert "traefik.http.routers.demo.rule=Host(`demo.vlmd.cc`)" in tags
+    assert "traefik.http.routers.demo.entrypoints=websecure" in tags
+    assert "traefik.http.routers.demo.tls.certresolver=myresolver" in tags
+    assert "traefik.http.services.demo.loadbalancer.server.port=8080" in tags
     assert not any("middlewares" in t for t in tags)
 
     # SSO service includes ForwardAuth middleware
@@ -110,13 +110,13 @@ def test_consul_mandatory_health_checks():
     client = ConsulClient()
 
     # Service with health_path -> HTTP check
-    ha = get_service("home-assistant")
-    ha_payload = client.build_service_payload_from_object(
-        ha, "macerator", "10.10.0.2", "vlmd.cc"
+    coolify = get_service("coolify")
+    coolify_payload = client.build_service_payload_from_object(
+        coolify, "macerator", "10.10.0.2", "vlmd.cc"
     )
-    assert "Check" in ha_payload
-    assert "HTTP" in ha_payload["Check"]
-    assert "http://10.10.0.2:8123/manifest.json" in ha_payload["Check"]["HTTP"]
+    assert "Check" in coolify_payload
+    assert "HTTP" in coolify_payload["Check"]
+    assert "http://10.10.0.2:8000/" in coolify_payload["Check"]["HTTP"]
 
     # Service without health_path -> TCP check
     tcp_svc = ComposeService(Path("/mock/tcp"))
@@ -138,7 +138,6 @@ def test_all_eight_services_consul_connection():
     client = ConsulClient()
     services_to_verify = [
         ("consul", "consul", 8500, "sso", "/v1/status/leader"),
-        ("home-assistant", "home-assistant", 8123, "public", "/manifest.json"),
         ("coolify", "coolify", 8000, "public", "/"),
     ]
 
@@ -250,7 +249,6 @@ def test_macerator_runner_registry_and_services():
     service_names = [s.name for s in services]
     assert service_names == [
         "consul",
-        "home-assistant",
         "coolify",
     ]
 
