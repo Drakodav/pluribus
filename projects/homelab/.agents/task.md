@@ -73,6 +73,8 @@
 
 ## Phase 8: Incremental CLI-to-Coolify Service Migration (Active)
 - [x] Migrate Coolify control plane onto official self-updating `/data/coolify/source/` layout with `docker-compose.custom.yml` preserving `/opt/homelab/coolify/{db,redis}`, upgrade `4.7.5 -> 4.7.13`, convert `CoolifyService` to non-clobbering Consul bridge, and enable Auto Updates
+- [x] Configure `macerator` as 24/7 headless `agy` Remote Control runner (ed25519 SSH key + `~/.ssh/config` across Backbone fleet, Coolify MCP synced, `proceed-in-sandbox` CLI settings)
+- [ ] Sign in to `agy` on `macerator` (`agy login --no-browser` + `agy remote-control start`) and enable Remote Control in Antigravity App on Mac Mini M4
 - [ ] Define safe service-by-service migration plan for remaining CLI-managed Compose stacks (`services/`) into Coolify dashboard (`coolify.vlmd.cc`)
 - [ ] Migrate non-foundational services one by one with zero data loss and verified health checks
 - [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`

@@ -149,6 +149,7 @@ _Avoid_: basic auth, gateway security.
 > **Operational Direction**: Reduce day-to-day CLI administration by using Coolify (`coolify.vlmd.cc`) as the single web control plane for managing, monitoring, and opening web terminals across the entire fleet (`aperio`, `macerator`, `condensor-mini-m4`).
 
 - [x] Migrate Coolify itself off the competing CLI Compose stack onto Coolify's official self-updating `/data/coolify/source/` layout (`docker-compose.custom.yml` preserving `/opt/homelab/coolify/{db,redis}`), upgrade to `4.7.13`, and enable Auto Updates
+- [x] Configure `macerator` as 24/7 headless Antigravity CLI (`agy` `1.5.30`, `Linger=yes`) Remote Control runner with passwordless Backbone SSH (`~/.ssh/id_ed25519_homelab` + `~/.ssh/config`) to `aperio`, `macerator`, and `condensor-mini-m4`, plus synced Coolify MCP config (`~/.gemini/config/mcp_config.json`)
 - [ ] Audit remaining CLI-managed Compose services on `macerator` (`services/`) and define a safe, low-risk migration order (leaf apps first, core identity/DB/Consul last or kept foundational)
 - [ ] Migrate services one-by-one into Coolify with rollback verification and zero data loss under `/opt/homelab/`
 - [ ] Schedule suitable ARM64 workloads/workers onto `condensor-mini-m4` to balance compute across the Mac Mini M4 and `macerator`
