@@ -1,0 +1,20 @@
+# ==============================================================================
+# Coolify Custom Compose Override (synced to /data/coolify/source/docker-compose.custom.yml)
+# ==============================================================================
+# Coolify owns its own lifecycle and auto-updates via /data/coolify/source/upgrade.sh.
+# This override preserves Pluribus Homelab's Unified Storage Convention (/opt/homelab/)
+# for Coolify's internal PostgreSQL and Redis data directories across every upgrade.
+# ==============================================================================
+
+services:
+  coolify:
+    ports:
+      - "8000:8080"
+      - "6001:6001"
+      - "6002:6002"
+  postgres:
+    volumes: !override
+      - /opt/homelab/coolify/db:/var/lib/postgresql/data
+  redis:
+    volumes: !override
+      - /opt/homelab/coolify/redis:/data

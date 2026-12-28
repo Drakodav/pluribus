@@ -386,6 +386,21 @@ def test_coolify_multiport_traefik_tags():
     )
 
 
+def test_coolify_service_non_clobbering_up():
+    """Verify CoolifyService never clobbers a running self-updating Coolify container."""
+    coolify = get_service("coolify")
+    with (
+        patch.object(coolify, "pre_up") as mock_pre_up,
+        patch.object(coolify, "_is_coolify_running", return_value=True),
+        patch.object(coolify, "post_up") as mock_post_up,
+        patch("subprocess.run") as mock_run,
+    ):
+        assert coolify.up() is True
+        mock_pre_up.assert_called_once()
+        mock_post_up.assert_called_once()
+        mock_run.assert_not_called()
+
+
 def test_aperio_crowdsec_integration():
     """Verify Aperio platform compose and configuration includes CrowdSec and Traefik bouncer."""
     from nodes.aperio.node import AperioNode

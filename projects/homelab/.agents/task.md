@@ -71,7 +71,8 @@
 - [x] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & `pmset` always-on profile
 - [x] Register & validate `condensor-mini-m4` (`10.10.0.3`, `proxy_type: NONE`) and `aperio` (`10.10.0.1`, `proxy_type: NONE`, Web Terminal enabled) in Coolify via Coolify MCP (`https://coolify.vlmd.cc/mcp`)
 
-## Phase 8: Incremental CLI-to-Coolify Service Migration (Planned)
-- [ ] Define safe service-by-service migration plan from CLI-managed Compose stacks (`services/`) to Coolify dashboard (`coolify.vlmd.cc`)
+## Phase 8: Incremental CLI-to-Coolify Service Migration (Active)
+- [x] Migrate Coolify control plane onto official self-updating `/data/coolify/source/` layout with `docker-compose.custom.yml` preserving `/opt/homelab/coolify/{db,redis}`, upgrade `4.7.5 -> 4.7.13`, convert `CoolifyService` to non-clobbering Consul bridge, and enable Auto Updates
+- [ ] Define safe service-by-service migration plan for remaining CLI-managed Compose stacks (`services/`) into Coolify dashboard (`coolify.vlmd.cc`)
 - [ ] Migrate non-foundational services one by one with zero data loss and verified health checks
 - [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`
