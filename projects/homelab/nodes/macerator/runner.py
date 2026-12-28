@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from nodes.base import BaseNodeRunner
+from providers import display
+from providers.display import DisplayStatus
 from services.base import BaseService
 from services.registry import get_service
 
@@ -30,6 +32,7 @@ class MaceratorRunner(BaseNodeRunner):
     name = "macerator"
     role = "powerhouse"
     hardware = "dell-inspiron-i9"
+    headless = True
 
     @property
     def ssh_user(self) -> str:
@@ -66,8 +69,26 @@ class MaceratorRunner(BaseNodeRunner):
 
         return AppContext().get_required_env("NODE_MACERATOR_PUBLIC_KEY")
 
-    def setup_host(self) -> bool:
-        """Idempotently prepare host storage directories, permissions, and firewall rules."""
+    def disable_gui(self) -> DisplayStatus:
+        """Idempotently switch Macerator into headless mode (disable GUI, blank display, ignore lid)."""
+        from context import AppContext
+
+        ctx = AppContext()
+        return display.disable_gui(use_sudo=not ctx.runtime.is_root)
+
+    def enable_gui(self) -> DisplayStatus:
+        """Revert Macerator back to graphical desktop mode (restore SDDM/GUI, backlight, and lid policy)."""
+        from context import AppContext
+
+        ctx = AppContext()
+        return display.enable_gui(use_sudo=not ctx.runtime.is_root)
+
+    def gui_status(self) -> DisplayStatus:
+        """Inspect Macerator's current GUI/headless, GRUB consoleblank, lid-switch, and backlight state."""
+        return display.get_display_status()
+
+    def setup_host(self, *, apply_display_mode: bool = True) -> bool:
+        """Idempotently prepare host storage directories, firewall rules, and headless display mode."""
         from context import AppContext
 
         ctx = AppContext()
@@ -127,6 +148,10 @@ class MaceratorRunner(BaseNodeRunner):
                     ]
                     subprocess.run(add_cmd, check=False)
 
+        # 3. Headless Display & Power Configuration (disable GUI, blank console/backlight, ignore lid)
+        if apply_display_mode and self.headless:
+            self.disable_gui()
+
         return True
 
     def get_services(self) -> list[BaseService]:
@@ -156,7 +181,7 @@ class MaceratorRunner(BaseNodeRunner):
 
     def up(self, service_name: str | None = None) -> dict[str, bool]:
         """Prepare host prerequisites and bring up services in order."""
-        self.setup_host()
+        self.setup_host(apply_display_mode=False)
         targets = self._resolve_targets(service_name)
         results: dict[str, bool] = {}
         for svc in targets:

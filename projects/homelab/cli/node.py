@@ -220,7 +220,7 @@ def node_run(
     target: str = typer.Argument(..., help="Target node name (required)"),
     action: str = typer.Argument(
         ...,
-        help="Host action to execute (e.g. up, down, restart, status, setup, destroy)",
+        help="Host action to execute (e.g. up, down, restart, status, setup, gui, destroy)",
     ),
     dest: str = typer.Option(
         "~/projects/homelab/", "--dest", "-d", help="Remote homelab project directory"

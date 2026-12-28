@@ -45,7 +45,7 @@ The public edge gateway node hosted on an Oracle Cloud "Always Free" VPS (`10.10
 _Avoid_: cloud node, vps, proxy server.
 
 **macerator**:
-The primary on-premises powerhouse node (`10.10.0.10`) running on bare-metal hardware (Dell Inspiron i9, 32GB RAM) in the local home environment. Named after the botanical steeping process (_maceratio_), it handles heavy extraction, relational databases, vector calculations, and bulk persistent media storage.
+The primary on-premises powerhouse node (`10.10.0.2`) running headless (`multi-user.target`, console/backlight blanking, lid-close ignore; reversible via `homelab host gui enable`) on bare-metal hardware (Dell Inspiron i9, 32GB RAM) in the local home environment. Named after the botanical steeping process (_maceratio_), it handles heavy extraction, relational databases, vector calculations, and bulk persistent media storage.
 _Avoid_: local laptop, server, powerhouse box.
 
 **Backbone**:

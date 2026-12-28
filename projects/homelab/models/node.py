@@ -37,6 +37,7 @@ class ComputeNode(BaseModel):
 
     hardware: str | None = None
     role: str = "powerhouse"
+    headless: bool = False
     backbone_ip: IPvAnyAddress
     public_key: str
     ssh: SSHConfig = Field(default_factory=SSHConfig)

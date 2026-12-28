@@ -48,5 +48,13 @@ validate:
 setup-node:
     sudo bash setup-node.sh
 
+# Inspect or toggle macerator GUI/headless mode remotely (status | disable | enable)
+macerator-gui action="status":
+    uv run homelab node run macerator gui {{action}}
+
+# Inspect or toggle GUI/headless mode directly on the current host (status | disable | enable)
+host-gui action="status":
+    uv run homelab host gui {{action}}
+
 # Standard pre-commit hook aggregator
 pre-commit: lint format typecheck test validate

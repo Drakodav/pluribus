@@ -205,3 +205,90 @@ def test_host_build_cli():
         mock_runner.build.assert_called_once_with(service_name="postgres")
         assert "postgres" in res.output
         assert "Built" in res.output
+
+
+def test_host_gui_commands_and_remote_dispatch():
+    """Verify host gui status/disable/enable CLI commands and remote node run dispatch."""
+    from providers.display import DisplayStatus
+
+    headless_status = DisplayStatus(
+        default_target="multi-user.target",
+        display_manager_active=False,
+        display_manager_unit=None,
+        consoleblank_seconds=60,
+        lid_switch_ignored=True,
+        backlight_devices={
+            "intel_backlight": {
+                "brightness": "0",
+                "max_brightness": "96000",
+                "bl_power": "4",
+            }
+        },
+    )
+    graphical_status = DisplayStatus(
+        default_target="graphical.target",
+        display_manager_active=True,
+        display_manager_unit="sddm.service",
+        consoleblank_seconds=None,
+        lid_switch_ignored=False,
+        backlight_devices={
+            "intel_backlight": {
+                "brightness": "48000",
+                "max_brightness": "96000",
+                "bl_power": "0",
+            }
+        },
+    )
+
+    mock_runner = MagicMock()
+    mock_runner.name = "macerator"
+    mock_runner.headless = True
+    mock_runner.gui_status.return_value = headless_status
+    mock_runner.disable_gui.return_value = headless_status
+    mock_runner.enable_gui.return_value = graphical_status
+
+    with (
+        patch("cli.host._elevate_if_needed"),
+        patch("cli.host.get_current_host_runner", return_value=mock_runner),
+    ):
+        res_status = runner.invoke(host_app, ["gui", "status"])
+        assert res_status.exit_code == 0
+        assert "Headless (GUI Disabled)" in res_status.output
+        assert "60s" in res_status.output
+
+        res_disable = runner.invoke(host_app, ["gui", "disable"])
+        assert res_disable.exit_code == 0
+        mock_runner.disable_gui.assert_called_once()
+        assert "Headless mode applied." in res_disable.output
+
+        res_enable = runner.invoke(host_app, ["gui", "enable"])
+        assert res_enable.exit_code == 0
+        mock_runner.enable_gui.assert_called_once()
+        assert "Graphical desktop mode restored." in res_enable.output
+        assert "sddm.service" in res_enable.output
+
+    # Verify remote dispatch via 'homelab node run macerator gui enable'
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = MagicMock(returncode=0)
+        res_remote = runner.invoke(app, ["node", "run", "macerator", "gui", "enable"])
+        assert res_remote.exit_code == 0
+        cmd = mock_run.call_args[0][0]
+        assert "-t" in cmd
+        assert any(
+            "cd ~/projects/homelab/ && uv run homelab host gui enable" in arg
+            for arg in cmd
+        )
+
+
+def test_host_gui_unsupported_node_exits_with_error():
+    """Verify host gui status exits cleanly with code 1 on unsupported nodes like aperio."""
+    mock_runner = MagicMock()
+    mock_runner.name = "aperio"
+    mock_runner.gui_status.side_effect = NotImplementedError(
+        "GUI/display management is not supported on node 'aperio'."
+    )
+
+    with patch("cli.host.get_current_host_runner", return_value=mock_runner):
+        res = runner.invoke(host_app, ["gui", "status"])
+        assert res.exit_code == 1
+        assert "not supported on node 'aperio'" in res.output

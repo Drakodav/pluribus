@@ -63,10 +63,10 @@ Following a botanical distillery naming theme (*Ex Pluribus Unum*), nodes are pa
 
 ### `macerator` (The Local Powerhouse)
 - **Etymology**: From Latin *maceratio* (the steeping/extraction of botanical essence).
-- **Environment**: Bare-metal Dell Inspiron i9, 32GB RAM, local NVMe/SSD storage.
+- **Environment**: Bare-metal Dell Inspiron i9, 32GB RAM, local NVMe/SSD storage, running headless (`multi-user.target`, console/backlight blanking, lid-close ignore).
 - **Internal IP**: `10.10.0.2`
 - **Role**: Heavy data storage, machine learning, relational databases, Coolify developer PaaS (`*.apps.vlmd.cc`), and internal workspaces.
-- **Orchestration**: Managed via Python node runner in [`nodes/macerator/runner.py`](nodes/macerator/runner.py).
+- **Orchestration**: Managed via Python node runner in [`nodes/macerator/runner.py`](nodes/macerator/runner.py) (see [`nodes/macerator/README.md`](nodes/macerator/README.md) for headless/GUI controls).
 
 ### The Backbone Mesh
 - **Subnet**: `10.10.0.0/24` (WireGuard interface `wg0`).
@@ -130,6 +130,7 @@ projects/homelab/
 │   └── macerator/              # Powerhouse service runner and host bootstrap
 ├── providers/                  # Transport, discovery, and runtime adapters
 │   ├── consul.py               # Consul HTTP API registration and health client
+│   ├── display.py              # Headless mode, GRUB consoleblank, backlight & lid policy
 │   ├── docker.py               # Compose runner with automatic sudo detection
 │   ├── ssh.py                  # SSH and Rsync with automatic bastion ProxyJump
 │   └── wireguard.py            # Dynamic wg0 configuration renderer
@@ -145,7 +146,7 @@ projects/homelab/
 │   ├── postgres/               # PostgreSQL 16 + pgvector Dockerfile & pgAdmin (port 5050)
 │   ├── redis/                  # Shared Redis cache
 │   └── registry.py             # Central service factory and alias resolution
-└── tests/                      # Comprehensive pytest test suite (33 passing tests)
+└── tests/                      # Comprehensive pytest test suite
 ```
 
 ### Core Engine Design Principles
@@ -235,7 +236,21 @@ just cli service restart pgadmin
 just cli service build postgres
 ```
 
-#### 6. Exporting Runtime Topology
+#### 6. Managing Headless / GUI Mode on `macerator`
+`macerator` runs headless by default (`multi-user.target`, display blanked, lid-close suspend ignored), applied automatically during `homelab host setup` and `homelab node deploy macerator`. You can inspect, enforce, or revert to the desktop GUI anytime:
+```bash
+# From your workstation (dispatches over SSH with PTY)
+just macerator-gui            # Inspect current display/headless status
+just macerator-gui disable    # Switch to headless mode (turn off GUI & backlight)
+just macerator-gui enable     # Revert back to graphical desktop (SDDM/GUI)
+
+# Directly on macerator
+just host-gui status
+just host-gui disable
+just host-gui enable
+```
+
+#### 7. Exporting Runtime Topology
 Dumps the dynamically computed Python cluster topology to YAML:
 ```bash
 just cli export-topology

@@ -21,6 +21,7 @@ def test_load_production_topology():
 
     macerator = topo.nodes["macerator"]
     assert str(macerator.backbone_ip) == "10.10.0.2"
+    assert macerator.headless is True
     assert macerator.ssh.user == "admin"
     assert macerator.ssh.bastion == "aperio"
 

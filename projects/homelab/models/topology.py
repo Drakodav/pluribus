@@ -109,6 +109,7 @@ class HomelabTopology(BaseModel):
                 nodes_dict[n_name] = ComputeNode(
                     hardware=runner.hardware,
                     role=runner.role,
+                    headless=runner.headless,
                     backbone_ip=runner.backbone_ip,  # type: ignore[arg-type]
                     public_key=runner.public_key,
                     ssh=SSHConfig(
