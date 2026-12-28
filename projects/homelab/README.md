@@ -104,6 +104,7 @@ A key architectural insight in this homelab is the strict separation between ser
 | `auth.apps.vlmd.cc` | Authentik Server (Coolify `homelab-core`) | `9000` | `/-/health/ready/` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Native IdP |
 | `photos.apps.vlmd.cc` | Immich v4.0.1 Web & API (Coolify `homelab-core`) | `2283` | `/api/server/ping` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Authentik OAuth2 |
 | `home-assistant.apps.vlmd.cc` | Home Assistant Core & Matter (Coolify `homelab-core`) | `8123` | `/manifest.json` | `public` | Coolify Traefik (`*.apps.vlmd.cc` dynamic host route) + Authentik OIDC |
+| `remote.apps.vlmd.cc` | Nexterm SSH & VNC Hub (Coolify `homelab-core`) | `6989` | `/` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Authentik OIDC (`authentik Admins` only) |
 | `coolify.vlmd.cc` | Coolify Control Plane | `8000` | `/` | `public` | Native Authentik OIDC (Developer PaaS) |
 | `*.apps.vlmd.cc` | Coolify Apps & Migrated Core Services | `443` | Dynamic | `public` | Coolify Ingress Router (Wildcard Traefik Chaining) |
 | `consul.vlmd.cc` | Consul Web UI | `8500` | `/v1/status/leader`| `sso` | Traefik ForwardAuth (`auth-traefik`) |
@@ -186,7 +187,8 @@ All persistent application data on `macerator` is strictly centralized under `/o
 │   ├── model-cache/           # Immich CUDA ML model cache
 │   └── redis/                 # Dedicated Valkey 9 persistence
 ├── mail/                      # Postfix spool directory (/opt/homelab/mail/spool)
-└── matterjs-server/           # Matter integration state (UID 1000:1000)
+├── matterjs-server/           # Matter integration state (UID 1000:1000)
+└── nexterm/                   # Nexterm SQLite database, encrypted SSH/OIDC secrets, certs, and recordings (`/app/data`)
 ```
 
 ---

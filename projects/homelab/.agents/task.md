@@ -83,5 +83,5 @@
 - [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`
 
 ## Backlog / Future Quality-of-Life
-- [ ] Unified remote access entry point: deploy **Nexterm** in Coolify behind Authentik OIDC (e.g. `remote.vlmd.cc`) for a single browser dashboard with SSH (`tmux` persistent sessions) across `aperio`/`macerator`/`condensor-mini-m4` and VNC Screen Sharing into the Mac Mini (`10.10.0.4:5900`)
+- [x] Unified remote access entry point: deployed **Nexterm** (`remote.apps.vlmd.cc`, `nexterm/aio:latest`, Coolify `homelab-core` UUID `j4t87xz8tohe5dlzgc1oozal`, `/opt/homelab/nexterm:/app/data`) behind Authentik OIDC restricted to `authentik Admins` (local password login disabled), with `tmux` across `aperio`/`macerator`/`condensor-mini-m4`, encrypted Homelab SSH identities, and pre-wired SSH + Mac Mini M4 VNC (`10.10.0.4:5900`) entries
 - [ ] Optional native-speed roaming access: install **Tailscale** across Mac Air, Mac Mini, `macerator`, `aperio`, and Pixel 9a for native macOS Screen Sharing, **Termius** SSH + `tmux`, and optional **RustDesk** mobile GUI control (including reaching the Mac Air from anywhere)
