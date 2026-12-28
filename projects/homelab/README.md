@@ -102,7 +102,7 @@ A key architectural insight in this homelab is the strict separation between ser
 | Subdomain | Target Service | Port | Health Check Path | Exposure | Auth Strategy |
 | :--- | :--- | :---: | :--- | :---: | :--- |
 | `auth.apps.vlmd.cc` | Authentik Server (Coolify `homelab-core`) | `9000` | `/-/health/ready/` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Native IdP |
-| `photos.vlmd.cc` | Immich Web & API | `2283` | `/api/server/ping` | `public` | Native Authentik OAuth2 (Web + Mobile App) |
+| `photos.apps.vlmd.cc` | Immich v4.0.1 Web & API (Coolify `homelab-core`) | `2283` | `/api/server/ping` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Authentik OAuth2 |
 | `home-assistant.vlmd.cc` | Home Assistant Core | `8123` | `/manifest.json` | `public` | Native OpenID Connect (Web + Mobile App) |
 | `pgadmin.vlmd.cc` | pgAdmin 4 Web | `5050` | `/misc/ping` | `public` | Native Authentik OAuth2 (`ProxyFix` enabled) |
 | `coolify.vlmd.cc` | Coolify Control Plane | `8000` | `/` | `public` | Native Authentik OIDC (Developer PaaS) |
@@ -148,7 +148,6 @@ projects/homelab/
 │   ├── coolify/                # Coolify developer PaaS engine
 │   ├── home-assistant/         # Home Assistant & MatterJS stack
 │   ├── mail/                   # Postfix transactional SMTP mail relay
-│   ├── photos/                 # Immich server & machine learning
 │   ├── postgres/               # PostgreSQL 16 + pgvector Dockerfile & pgAdmin (port 5050)
 │   ├── redis/                  # Shared Redis cache
 │   └── registry.py             # Central service factory and alias resolution
@@ -180,7 +179,8 @@ All persistent application data on `macerator` is strictly centralized under `/o
 │   ├── postgres/              # Dedicated Authentik PostgreSQL 16 (pgvector) data (Coolify `homelab-core`)
 │   └── redis/                 # Dedicated Authentik Redis 7 persistence (Coolify `homelab-core`)
 ├── backups/
-│   └── authentik/             # Pre-migration & cutover pg_dump / file archives
+│   ├── authentik/             # Pre-migration & cutover pg_dump / file archives
+│   └── immich/                # Pre-migration pg_dump archive (`immich-pre-coolify-*.dump`)
 ├── coolify/                   # Coolify developer PaaS data roots
 │   ├── applications/          # Git cloned application build trees (UID 9999:0)
 │   ├── databases/             # User-provisioned database volumes
@@ -190,7 +190,11 @@ All persistent application data on `macerator` is strictly centralized under `/o
 │   └── ssh/keys/              # Host SSH keys for Docker container management (UID 9999:0)
 ├── home-assistant/            # Configuration files, sqlite db, and custom components
 ├── immich/
-│   └── library/               # Primary photo and video media repository
+│   ├── cache/                 # Immich v4 server cache
+│   ├── db/                    # Dedicated PostgreSQL 19 + VectorChord 1.5.0 data (Coolify `homelab-core`)
+│   ├── library/               # Primary photo and video media repository (`/data`)
+│   ├── model-cache/           # Immich CUDA ML model cache
+│   └── redis/                 # Dedicated Valkey 9 persistence
 ├── mail/                      # Postfix spool directory (/opt/homelab/mail/spool)
 ├── matterjs-server/           # Matter integration state (UID 1000:1000)
 ├── pgadmin/                   # pgAdmin 4 SQLite configuration database (UID 5050:5050)

@@ -26,7 +26,6 @@ def test_service_registry_resolution():
         "home-assistant",
         "mail",
         "pgadmin",
-        "photos",
         "postgres",
         "redis",
     }
@@ -35,7 +34,6 @@ def test_service_registry_resolution():
     # Verify alias resolution
     assert get_service("ha").name == "home-assistant"
     assert get_service("pg-admin").name == "pgadmin"
-    assert get_service("immich").name == "photos"
     assert get_service("paas").name == "coolify"
     assert get_service("relay").name == "mail"
     assert get_service("smtp").name == "mail"
@@ -89,13 +87,13 @@ def test_runtime_info_detection():
 
 def test_traefik_tags_generation():
     """Verify Traefik router, TLS, entrypoints, and middleware tag generation."""
-    photos = get_service("photos")
-    tags = photos.get_traefik_tags("vlmd.cc")
+    pgadmin = get_service("pgadmin")
+    tags = pgadmin.get_traefik_tags("vlmd.cc")
     assert "traefik.enable=true" in tags
-    assert "traefik.http.routers.photos.rule=Host(`photos.vlmd.cc`)" in tags
-    assert "traefik.http.routers.photos.entrypoints=websecure" in tags
-    assert "traefik.http.routers.photos.tls.certresolver=myresolver" in tags
-    assert "traefik.http.services.photos.loadbalancer.server.port=2283" in tags
+    assert "traefik.http.routers.pgadmin.rule=Host(`pgadmin.vlmd.cc`)" in tags
+    assert "traefik.http.routers.pgadmin.entrypoints=websecure" in tags
+    assert "traefik.http.routers.pgadmin.tls.certresolver=myresolver" in tags
+    assert "traefik.http.services.pgadmin.loadbalancer.server.port=5050" in tags
     assert not any("middlewares" in t for t in tags)
 
     # SSO service includes ForwardAuth middleware
@@ -113,13 +111,13 @@ def test_consul_mandatory_health_checks():
     client = ConsulClient()
 
     # Service with health_path -> HTTP check
-    photos = get_service("photos")
-    photos_payload = client.build_service_payload_from_object(
-        photos, "macerator", "10.10.0.2", "vlmd.cc"
+    pgadmin = get_service("pgadmin")
+    pgadmin_payload = client.build_service_payload_from_object(
+        pgadmin, "macerator", "10.10.0.2", "vlmd.cc"
     )
-    assert "Check" in photos_payload
-    assert "HTTP" in photos_payload["Check"]
-    assert "http://10.10.0.2:2283/api/server/ping" in photos_payload["Check"]["HTTP"]
+    assert "Check" in pgadmin_payload
+    assert "HTTP" in pgadmin_payload["Check"]
+    assert "http://10.10.0.2:5050/misc/ping" in pgadmin_payload["Check"]["HTTP"]
 
     # Service without health_path -> TCP check
     postgres = get_service("postgres")
@@ -148,7 +146,6 @@ def test_all_eight_services_consul_connection():
         ("consul", "consul", 8500, "sso", "/v1/status/leader"),
         ("home-assistant", "home-assistant", 8123, "public", "/manifest.json"),
         ("pgadmin", "pgadmin", 5050, "public", "/misc/ping"),
-        ("photos", "photos", 2283, "public", "/api/server/ping"),
         ("coolify", "coolify", 8000, "public", "/"),
     ]
 
@@ -263,7 +260,6 @@ def test_macerator_runner_registry_and_services():
         "redis",
         "postgres",
         "mail",
-        "photos",
         "home-assistant",
         "pgadmin",
         "coolify",

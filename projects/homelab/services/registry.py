@@ -9,7 +9,6 @@ from services.base import BaseService
 from services.consul.service import ConsulService
 from services.coolify.service import CoolifyService
 from services.mail.service import MailRelayService
-from services.photos.service import PhotosService
 from services.postgres.service import PgAdminService, PostgresService
 from services.redis.service import RedisService
 
@@ -24,7 +23,6 @@ SERVICE_CLASSES: dict[str, type[BaseService]] = {
     "coolify": CoolifyService,
     "mail": MailRelayService,
     "pgadmin": PgAdminService,
-    "photos": PhotosService,
     "postgres": PostgresService,
     "redis": RedisService,
 }
@@ -32,7 +30,6 @@ SERVICE_CLASSES: dict[str, type[BaseService]] = {
 SERVICE_ALIASES: dict[str, str] = {
     "pg-admin": "pgadmin",
     "ha": "home-assistant",
-    "immich": "photos",
     "paas": "coolify",
     "relay": "mail",
     "smtp": "mail",

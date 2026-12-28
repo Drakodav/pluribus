@@ -18,7 +18,6 @@ ORDERED_SERVICES = [
     "redis",
     "postgres",
     "mail",
-    "photos",
     "home-assistant",
     "pgadmin",
     "coolify",

@@ -49,16 +49,16 @@ def test_consul_service_payload_builder():
     topo = HomelabTopology.load()
 
     client = ConsulClient()
-    svc = topo.services["photos"]
+    svc = topo.services["pgadmin"]
     node = topo.nodes["macerator"]
 
-    payload = client.build_service_payload("photos", svc, "macerator", node)
-    assert payload["ID"] == "photos-macerator"
+    payload = client.build_service_payload("pgadmin", svc, "macerator", node)
+    assert payload["ID"] == "pgadmin-macerator"
     assert payload["Address"] == "10.10.0.2"
-    assert payload["Port"] == 2283
+    assert payload["Port"] == 5050
     assert "exposure=public" in payload["Tags"]
     assert "Check" in payload
-    assert "10.10.0.2:2283/api/server/ping" in payload["Check"]["HTTP"]
+    assert "10.10.0.2:5050/misc/ping" in payload["Check"]["HTTP"]
 
 
 def test_ssh_command_builder_proxyjump():
