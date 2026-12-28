@@ -15,11 +15,7 @@ from services.registry import get_service
 
 ORDERED_SERVICES = [
     "consul",
-    "redis",
-    "postgres",
-    "mail",
     "home-assistant",
-    "pgadmin",
     "coolify",
 ]
 

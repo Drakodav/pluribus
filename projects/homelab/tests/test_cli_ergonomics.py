@@ -76,13 +76,14 @@ def test_node_run_portal_with_extra_args():
                 "macerator",
                 "restart",
                 "--svc",
-                "pgadmin",
+                "home-assistant",
             ],
         )
         assert res.exit_code == 0
         cmd = mock_run.call_args[0][0]
         assert any(
-            "cd ~/projects/homelab/ && uv run homelab host restart --svc pgadmin" in arg
+            "cd ~/projects/homelab/ && uv run homelab host restart --svc home-assistant"
+            in arg
             for arg in cmd
         )
 

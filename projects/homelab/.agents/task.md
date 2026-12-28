@@ -77,7 +77,8 @@
 - [x] Sign in to `agy` (`1.6.4`) on `macerator` and Mac Mini M4 (`condensor-mini-m4`, `condensor-mini-m4-ide`) with Remote Control active across all 3 hosts
 - [x] Migrate **Authentik** (`auth.apps.vlmd.cc`) into Coolify (`homelab-core` / `production`, `g5xvcibfvnbcdl4ftlsx9mgy`) on `macerator` with dedicated PostgreSQL 16 (`pgvector/pgvector:pg16`) + Redis (`redis:7-alpine`) under `/opt/homelab/authentik/{postgres,redis}`, routed via Coolify Traefik (`*.apps.vlmd.cc`, deregistered legacy Consul `auth-macerator`), updated Embedded Outpost, Coolify OIDC, and `AIO Tooling` OIDC issuers to `https://auth.apps.vlmd.cc`, and removed `services/authentik/` from CLI orchestration
 - [x] Diagnose & migrate **Immich** (`photos.apps.vlmd.cc`, `v4.0.1`) into Coolify (`homelab-core` / `production`, `pv44qfkquocyahlrmgru4t6j`) on `macerator` with official PostgreSQL 19 + VectorChord 1.5.0 (`shm_size: 512m`), Valkey 9, Quadro T2000 CUDA ML, v4 `/data` + `/cache` mounts, updated OIDC (`auth.apps.vlmd.cc` ↔ `photos.apps.vlmd.cc`), deregistered legacy Consul `photos-macerator`, and removed `services/photos/` from CLI orchestration
-- [ ] Retire `shared_postgres` / `shared_redis` and migrate remaining CLI stacks (`mail`, `home-assistant`, and optionally `pgadmin`) into Coolify `homelab-core`
+- [x] Migrate **Postfix Mail Relay** (`mail-relay`, `kslkwpc3ppw2bundimijit2k`) into Coolify `homelab-core`, retire legacy `shared_postgres`, `pgadmin`, and `shared_redis` (leaving `/opt/homelab/postgres` archived on disk), deregister from Consul, and remove `services/{postgres,redis,mail}/` from CLI orchestration
+- [ ] Migrate **Home Assistant + Matter** (`services/home-assistant/`) into Coolify `homelab-core` (updating `AUTHENTIK_URL` to `https://auth.apps.vlmd.cc`)
 - [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`
 
 ## Backlog / Future Quality-of-Life

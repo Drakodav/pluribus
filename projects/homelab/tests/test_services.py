@@ -24,20 +24,12 @@ def test_service_registry_resolution():
         "consul",
         "coolify",
         "home-assistant",
-        "mail",
-        "pgadmin",
-        "postgres",
-        "redis",
     }
     assert set(services.keys()) == expected_services
 
     # Verify alias resolution
     assert get_service("ha").name == "home-assistant"
-    assert get_service("pg-admin").name == "pgadmin"
     assert get_service("paas").name == "coolify"
-    assert get_service("relay").name == "mail"
-    assert get_service("smtp").name == "mail"
-    assert get_service("postfix").name == "mail"
 
     # Verify invalid service raises ValueError
     with pytest.raises(ValueError) as exc:
@@ -87,13 +79,16 @@ def test_runtime_info_detection():
 
 def test_traefik_tags_generation():
     """Verify Traefik router, TLS, entrypoints, and middleware tag generation."""
-    pgadmin = get_service("pgadmin")
-    tags = pgadmin.get_traefik_tags("vlmd.cc")
+    ha = get_service("home-assistant")
+    tags = ha.get_traefik_tags("vlmd.cc")
     assert "traefik.enable=true" in tags
-    assert "traefik.http.routers.pgadmin.rule=Host(`pgadmin.vlmd.cc`)" in tags
-    assert "traefik.http.routers.pgadmin.entrypoints=websecure" in tags
-    assert "traefik.http.routers.pgadmin.tls.certresolver=myresolver" in tags
-    assert "traefik.http.services.pgadmin.loadbalancer.server.port=5050" in tags
+    assert (
+        "traefik.http.routers.home-assistant.rule=Host(`home-assistant.vlmd.cc`)"
+        in tags
+    )
+    assert "traefik.http.routers.home-assistant.entrypoints=websecure" in tags
+    assert "traefik.http.routers.home-assistant.tls.certresolver=myresolver" in tags
+    assert "traefik.http.services.home-assistant.loadbalancer.server.port=8123" in tags
     assert not any("middlewares" in t for t in tags)
 
     # SSO service includes ForwardAuth middleware
@@ -102,8 +97,12 @@ def test_traefik_tags_generation():
     assert "traefik.http.routers.consul.middlewares=auth-traefik@docker" in consul_tags
 
     # Internal service generates no Traefik tags
-    redis = get_service("redis")
-    assert redis.get_traefik_tags("vlmd.cc") == []
+    internal_svc = ComposeService(Path("/mock/internal"))
+    internal_svc.name = "internal"
+    internal_svc.role = "cache"
+    internal_svc.upstream_port = 6379
+    internal_svc.exposure = "internal"
+    assert internal_svc.get_traefik_tags("vlmd.cc") == []
 
 
 def test_consul_mandatory_health_checks():
@@ -111,32 +110,27 @@ def test_consul_mandatory_health_checks():
     client = ConsulClient()
 
     # Service with health_path -> HTTP check
-    pgadmin = get_service("pgadmin")
-    pgadmin_payload = client.build_service_payload_from_object(
-        pgadmin, "macerator", "10.10.0.2", "vlmd.cc"
+    ha = get_service("home-assistant")
+    ha_payload = client.build_service_payload_from_object(
+        ha, "macerator", "10.10.0.2", "vlmd.cc"
     )
-    assert "Check" in pgadmin_payload
-    assert "HTTP" in pgadmin_payload["Check"]
-    assert "http://10.10.0.2:5050/misc/ping" in pgadmin_payload["Check"]["HTTP"]
+    assert "Check" in ha_payload
+    assert "HTTP" in ha_payload["Check"]
+    assert "http://10.10.0.2:8123/manifest.json" in ha_payload["Check"]["HTTP"]
 
     # Service without health_path -> TCP check
-    postgres = get_service("postgres")
-    pg_payload = client.build_service_payload_from_object(
-        postgres, "macerator", "10.10.0.2", "vlmd.cc"
+    tcp_svc = ComposeService(Path("/mock/tcp"))
+    tcp_svc.name = "tcp-svc"
+    tcp_svc.role = "database"
+    tcp_svc.upstream_port = 5432
+    tcp_svc.exposure = "internal"
+    tcp_payload = client.build_service_payload_from_object(
+        tcp_svc, "macerator", "10.10.0.2", "vlmd.cc"
     )
-    assert "Check" in pg_payload
-    assert "TCP" in pg_payload["Check"]
-    assert pg_payload["Check"]["TCP"] == "10.10.0.2:5432"
-
-    # Mail relay -> internal TCP check on port 25
-    mail = get_service("mail")
-    mail_payload = client.build_service_payload_from_object(
-        mail, "macerator", "10.10.0.2", "vlmd.cc"
-    )
-    assert "Check" in mail_payload
-    assert "TCP" in mail_payload["Check"]
-    assert mail_payload["Check"]["TCP"] == "10.10.0.2:25"
-    assert mail.get_traefik_tags("vlmd.cc") == []
+    assert "Check" in tcp_payload
+    assert "TCP" in tcp_payload["Check"]
+    assert tcp_payload["Check"]["TCP"] == "10.10.0.2:5432"
+    assert tcp_svc.get_traefik_tags("vlmd.cc") == []
 
 
 def test_all_eight_services_consul_connection():
@@ -145,7 +139,6 @@ def test_all_eight_services_consul_connection():
     services_to_verify = [
         ("consul", "consul", 8500, "sso", "/v1/status/leader"),
         ("home-assistant", "home-assistant", 8123, "public", "/manifest.json"),
-        ("pgadmin", "pgadmin", 5050, "public", "/misc/ping"),
         ("coolify", "coolify", 8000, "public", "/"),
     ]
 
@@ -257,11 +250,7 @@ def test_macerator_runner_registry_and_services():
     service_names = [s.name for s in services]
     assert service_names == [
         "consul",
-        "redis",
-        "postgres",
-        "mail",
         "home-assistant",
-        "pgadmin",
         "coolify",
     ]
 
@@ -286,33 +275,18 @@ def test_macerator_runner_lifecycle_dispatch():
             mock_svc.down.assert_called_once()
 
 
-def test_postgres_has_build_and_pre_up_checks():
-    """Verify PostgresService detects custom Dockerfile and checks init scripts."""
-    postgres = get_service("postgres")
-    assert getattr(postgres, "has_build", False) is True
+def test_compose_service_build_detection(tmp_path: Path):
+    """Verify ComposeService detects a Dockerfile and invokes docker compose build."""
+    svc = ComposeService(tmp_path)
+    svc.name = "custom-build"
+    assert svc.has_build is False
 
-    # Other services should not have a Dockerfile
-    redis = get_service("redis")
-    assert getattr(redis, "has_build", False) is False
+    (tmp_path / "Dockerfile").write_text("FROM alpine:latest\n", encoding="utf-8")
+    assert svc.has_build is True
 
-    # Verify missing Dockerfile or SQL init raises in pre_up
-    with patch.object(Path, "exists", side_effect=[False, True]):
-        with pytest.raises(FileNotFoundError) as exc:
-            postgres.pre_up()
-        assert "Dockerfile" in str(exc.value)
-
-    with patch.object(Path, "exists", side_effect=[True, False]):
-        with pytest.raises(FileNotFoundError) as exc:
-            postgres.pre_up()
-        assert "init script" in str(exc.value)
-
-
-def test_postgres_build_triggers_compose_build():
-    """Verify PostgresService.build() calls docker compose build."""
-    postgres = get_service("postgres")
     with patch("subprocess.run") as mock_run:
         mock_run.return_value = MagicMock(returncode=0)
-        assert postgres.build() is True
+        assert svc.build() is True
         mock_run.assert_called_once()
         cmd = mock_run.call_args[0][0]
         assert "build" in cmd

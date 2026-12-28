@@ -104,14 +104,11 @@ A key architectural insight in this homelab is the strict separation between ser
 | `auth.apps.vlmd.cc` | Authentik Server (Coolify `homelab-core`) | `9000` | `/-/health/ready/` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Native IdP |
 | `photos.apps.vlmd.cc` | Immich v4.0.1 Web & API (Coolify `homelab-core`) | `2283` | `/api/server/ping` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Authentik OAuth2 |
 | `home-assistant.vlmd.cc` | Home Assistant Core | `8123` | `/manifest.json` | `public` | Native OpenID Connect (Web + Mobile App) |
-| `pgadmin.vlmd.cc` | pgAdmin 4 Web | `5050` | `/misc/ping` | `public` | Native Authentik OAuth2 (`ProxyFix` enabled) |
 | `coolify.vlmd.cc` | Coolify Control Plane | `8000` | `/` | `public` | Native Authentik OIDC (Developer PaaS) |
-| `*.apps.vlmd.cc` | Pluribus Project Previews | `80` | Dynamic | `public` | Coolify Ingress Router (Wildcard Traefik Chaining) |
+| `*.apps.vlmd.cc` | Coolify Apps & Migrated Core Services | `443` | Dynamic | `public` | Coolify Ingress Router (Wildcard Traefik Chaining) |
 | `consul.vlmd.cc` | Consul Web UI | `8500` | `/v1/status/leader`| `sso` | Traefik ForwardAuth (`auth-traefik`) |
 | `traefik.vlmd.cc` | Traefik Dashboard | `8080` | `/ping` | `sso` | Traefik ForwardAuth (`auth-traefik`) |
-| *Internal Only* | Postfix Mail Relay | `25` | TCP connect | `internal`| Centralized SMTP Smarthost (`mail_relay`) |
-| *Internal Only* | Shared PostgreSQL | `5432` | TCP `pg_isready` | `internal`| Internal cluster network (`shared_postgres`) |
-| *Internal Only* | Shared Redis | `6379` | TCP `redis-cli ping`| `internal`| Internal cluster network (`shared_redis`) |
+| *Internal Only* | Postfix Mail Relay (Coolify `homelab-core`) | `25`/`587` | Container healthcheck | `internal`| Centralized SMTP Smarthost (`mail-relay`) |
 
 ---
 
@@ -147,9 +144,6 @@ projects/homelab/
 │   ├── consul/                 # Consul client agent
 │   ├── coolify/                # Coolify developer PaaS engine
 │   ├── home-assistant/         # Home Assistant & MatterJS stack
-│   ├── mail/                   # Postfix transactional SMTP mail relay
-│   ├── postgres/               # PostgreSQL 16 + pgvector Dockerfile & pgAdmin (port 5050)
-│   ├── redis/                  # Shared Redis cache
 │   └── registry.py             # Central service factory and alias resolution
 └── tests/                      # Comprehensive pytest test suite
 ```
