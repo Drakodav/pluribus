@@ -135,12 +135,20 @@ _Avoid_: basic auth, gateway security.
 - [x] Coolify as first-class Python services with Consul catalog registration
 - [x] Manual verification of Authentik OIDC authentication, Sentinel telemetry sync
 
-### Phase 7: Satellite Apple Silicon Compute Node (`condensor-mini-m4`)
+### Phase 7: Satellite Apple Silicon Compute Node (`condensor-mini-m4`) & Unified Coolify Control Plane
 
 - [x] Register `condensor-mini-m4` (`10.10.0.3`, OrbStack Ubuntu ARM64 VM) and `condensor-mini-m4-host` (`10.10.0.4`, native macOS M4) in declarative topology with CLI aliases
 - [x] Enable peer-to-peer `wg0 <-> wg0` WireGuard Backbone forwarding on `aperio`
 - [x] Provision OrbStack Ubuntu VM (`docker-ce`, `sshd`, `wg0`) with `start_at_login=true`, `pause_in_sleep=false`, and Coolify SSH authorization
-- [x] Sync `aperio` WireGuard peers and verify Backbone mesh connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3`) and Coolify container SSH
-- [ ] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & tighten `pmset` (`disksleep 0`, `powernap 0`) with `sudo`
-- [ ] Onboard `condensor-mini-m4` (`10.10.0.3`) as a private Coolify remote compute server in `coolify.vlmd.cc`
+- [x] Sync `aperio` WireGuard peers and verify Backbone mesh connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3` <-> `10.10.0.4`)
+- [x] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & always-on `pmset` power profile
+- [x] Onboard `condensor-mini-m4` (`10.10.0.3`, `proxy_type: NONE`) and `aperio` (`10.10.0.1`, `proxy_type: NONE`, Web Terminal + Sentinel) into Coolify (`coolify.vlmd.cc`) via Coolify MCP
+
+### Phase 8: Incremental CLI-to-Coolify Service Migration (Planned)
+
+> **Operational Direction**: Reduce day-to-day CLI administration by using Coolify (`coolify.vlmd.cc`) as the single web control plane for managing, monitoring, and opening web terminals across the entire fleet (`aperio`, `macerator`, `condensor-mini-m4`).
+
+- [ ] Audit existing CLI-managed Compose services on `macerator` (`services/`) and define a safe, low-risk migration order (leaf apps first, core identity/DB/Consul last or kept foundational)
+- [ ] Migrate services one-by-one into Coolify with rollback verification and zero data loss under `/opt/homelab/`
+- [ ] Schedule suitable ARM64 workloads/workers onto `condensor-mini-m4` to balance compute across the Mac Mini M4 and `macerator`
 

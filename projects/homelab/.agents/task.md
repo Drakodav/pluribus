@@ -67,6 +67,11 @@
 - [x] Add `wg0 <-> wg0` peer-to-peer WireGuard forwarding rules to `aperio` gateway config
 - [x] Update `.env.example`, `CONTEXT.md`, `README.md`, `nodes/condensor-mini-m4/README.md`, and unit tests
 - [x] Install OrbStack & `wireguard-tools` on Mac Mini M4, provision `condensor-mini-m4` Ubuntu 24.04 ARM64 VM (`docker-ce`, `sshd`, `wg0`, Coolify SSH key, OrbStack always-on config)
-- [x] Sync `aperio` WireGuard peers and verify Backbone connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3`) and `coolify` container SSH to `10.10.0.3`
-- [ ] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & `pmset` always-on profile (requires `sudo` on Mac Mini)
-- [ ] Add `condensor-mini-m4` (`10.10.0.3`) in Coolify UI (`coolify.vlmd.cc`) as a private ARM64 compute server and verify container deployment
+- [x] Sync `aperio` WireGuard peers and verify Backbone connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3` <-> `10.10.0.4`) and `coolify` container SSH to `10.10.0.3` and `10.10.0.1`
+- [x] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & `pmset` always-on profile
+- [x] Register & validate `condensor-mini-m4` (`10.10.0.3`, `proxy_type: NONE`) and `aperio` (`10.10.0.1`, `proxy_type: NONE`, Web Terminal enabled) in Coolify via Coolify MCP (`https://coolify.vlmd.cc/mcp`)
+
+## Phase 8: Incremental CLI-to-Coolify Service Migration (Planned)
+- [ ] Define safe service-by-service migration plan from CLI-managed Compose stacks (`services/`) to Coolify dashboard (`coolify.vlmd.cc`)
+- [ ] Migrate non-foundational services one by one with zero data loss and verified health checks
+- [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`
