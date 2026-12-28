@@ -68,9 +68,15 @@ Following a botanical distillery naming theme (*Ex Pluribus Unum*), nodes are pa
 - **Role**: Heavy data storage, machine learning, relational databases, Coolify developer PaaS (`*.apps.vlmd.cc`), and internal workspaces.
 - **Orchestration**: Managed via Python node runner in [`nodes/macerator/runner.py`](nodes/macerator/runner.py) (see [`nodes/macerator/README.md`](nodes/macerator/README.md) for headless/GUI controls).
 
+### `condensor-mini-m4` & `condensor-mini-m4-host` (Apple Mac Mini M4 Satellite Compute)
+- **Etymology**: Named after the distillation condenser, with `mini-m4` denoting the Apple Silicon Mac Mini M4 hardware.
+- **Environment**: Apple Mac Mini M4 (16GB RAM, `arm64`), running an **OrbStack Ubuntu 24.04 ARM64 VM** (`condensor-mini-m4`, `10.10.0.3`) alongside native macOS (`condensor-mini-m4-host`, `10.10.0.4`).
+- **Role**: Private Coolify remote Docker worker (ARM64 builds, background workers, internal compute) plus always-on remote macOS access for Apple Silicon GPU/MLX/Ollama workloads.
+- **Orchestration**: Managed via [`nodes/condensor-mini-m4/runner.py`](nodes/condensor-mini-m4/runner.py) (see [`nodes/condensor-mini-m4/README.md`](nodes/condensor-mini-m4/README.md)).
+
 ### The Backbone Mesh
 - **Subnet**: `10.10.0.0/24` (WireGuard interface `wg0`).
-- **Function**: Secure overlay network enabling direct, peer-to-peer TCP/UDP communication between `aperio` and `macerator` as if they were co-located on the same physical switch.
+- **Function**: Secure overlay network enabling direct, peer-to-peer TCP/UDP communication across `aperio`, `macerator`, `condensor-mini-m4`, and `condensor-mini-m4-host` as if they were co-located on the same physical switch.
 
 ---
 
@@ -127,6 +133,7 @@ projects/homelab/
 │   └── topology.py             # Root HomelabTopology declarative engine
 ├── nodes/                      # Symmetrical node implementations
 │   ├── aperio/                 # Gateway Terraform configs and VM platform compose
+│   ├── condensor-mini-m4/      # Mac Mini M4 OrbStack Coolify worker & macOS host runners
 │   └── macerator/              # Powerhouse service runner and host bootstrap
 ├── providers/                  # Transport, discovery, and runtime adapters
 │   ├── consul.py               # Consul HTTP API registration and health client

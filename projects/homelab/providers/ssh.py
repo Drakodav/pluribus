@@ -7,6 +7,7 @@ from pathlib import Path
 
 from context import AppContext
 from models.topology import HomelabTopology
+from nodes.registry import resolve_node_name
 
 
 def build_ssh_command(
@@ -33,15 +34,16 @@ def build_ssh_command(
     if key_path.exists():
         cmd.extend(["-i", str(key_path)])
 
-    if target_name in topology.gateways:
-        gw = topology.gateways[target_name]
+    canonical_target = resolve_node_name(target_name)
+    if canonical_target in topology.gateways:
+        gw = topology.gateways[canonical_target]
         target_host = f"{gw.ssh.user}@{gw.public_ip}"
         if gw.ssh.port != 22:
             cmd.extend(["-p", str(gw.ssh.port)])
         cmd.append(target_host)
 
-    elif target_name in topology.nodes:
-        node = topology.nodes[target_name]
+    elif canonical_target in topology.nodes:
+        node = topology.nodes[canonical_target]
         if node.ssh.bastion:
             bastion_gw = topology.gateways[node.ssh.bastion]
             bastion_spec = f"{bastion_gw.ssh.user}@{bastion_gw.public_ip}"
@@ -91,14 +93,15 @@ def build_rsync_command(
         cmd_i = ["-i", str(key_path)]
         ssh_opts.extend(cmd_i)
 
-    if target_name in topology.nodes:
-        node = topology.nodes[target_name]
+    canonical_target = resolve_node_name(target_name)
+    if canonical_target in topology.nodes:
+        node = topology.nodes[canonical_target]
         if node.ssh.bastion:
             bastion_gw = topology.gateways[node.ssh.bastion]
             ssh_opts.extend(["-J", f"{bastion_gw.ssh.user}@{bastion_gw.public_ip}"])
         dest_spec = f"{node.ssh.user}@{node.backbone_ip}:{target_dest}"
-    elif target_name in topology.gateways:
-        gw = topology.gateways[target_name]
+    elif canonical_target in topology.gateways:
+        gw = topology.gateways[canonical_target]
         dest_spec = f"{gw.ssh.user}@{gw.public_ip}:{target_dest}"
     else:
         raise ValueError(f"Unknown target host '{target_name}'.")

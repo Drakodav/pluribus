@@ -23,6 +23,9 @@ def test_wireguard_conf_generation():
     gw_conf = generate_gateway_wg_conf("aperio", topo.gateways["aperio"], topo)
     assert "Address = 10.10.0.1/24" in gw_conf
     assert "AllowedIPs = 10.10.0.2/32" in gw_conf
+    assert "AllowedIPs = 10.10.0.3/32" in gw_conf
+    assert "AllowedIPs = 10.10.0.4/32" in gw_conf
+    assert "iptables -I FORWARD 1 -i wg0 -o wg0 -j ACCEPT" in gw_conf
 
 
 def test_node_connect_script_generation():
@@ -34,6 +37,11 @@ def test_node_connect_script_generation():
     assert "10.10.0.2" in script
     assert "143.47.250.74" in script
     assert "systemctl restart wg-quick@wg0" in script
+
+    macos_script = generate_node_connect_script("condensor-host", topo)
+    assert "#!/bin/bash" in macos_script
+    assert "10.10.0.4" in macos_script
+    assert "LaunchDaemons/cc.vlmd.homelab.wireguard.plist" in macos_script
 
 
 def test_consul_service_payload_builder():
@@ -54,7 +62,7 @@ def test_consul_service_payload_builder():
 
 
 def test_ssh_command_builder_proxyjump():
-    """Ensure SSH builder configures ProxyJump through Aperio for Macerator."""
+    """Ensure SSH builder configures ProxyJump through Aperio for Macerator and Condensor."""
     topo = HomelabTopology.load()
 
     cmd = build_ssh_command("macerator", topo)
@@ -62,3 +70,11 @@ def test_ssh_command_builder_proxyjump():
     assert "-J" in cmd
     assert "ubuntu@143.47.250.74" in cmd
     assert "admin@10.10.0.2" in cmd
+
+    condensor_cmd = build_ssh_command("condensor", topo)
+    assert "-J" in condensor_cmd
+    assert "ubuntu@10.10.0.3" in condensor_cmd
+
+    host_cmd = build_ssh_command("condensor-host", topo)
+    assert "-J" in host_cmd
+    assert "10.10.0.4" in " ".join(host_cmd)

@@ -202,6 +202,37 @@ class AperioNode(BaseNodeRunner):
                 ]
                 subprocess.run(insert_cmd, check=False)
 
+        # Allow peer-to-peer WireGuard Backbone forwarding (e.g. macerator <-> condensor-mini-m4)
+        fwd_check = [
+            *sudo_prefix,
+            "iptables",
+            "-C",
+            "FORWARD",
+            "-i",
+            "wg0",
+            "-o",
+            "wg0",
+            "-j",
+            "ACCEPT",
+        ]
+        if subprocess.run(fwd_check, capture_output=True, check=False).returncode != 0:
+            subprocess.run(
+                [
+                    *sudo_prefix,
+                    "iptables",
+                    "-I",
+                    "FORWARD",
+                    "1",
+                    "-i",
+                    "wg0",
+                    "-o",
+                    "wg0",
+                    "-j",
+                    "ACCEPT",
+                ],
+                check=False,
+            )
+
         # 6. Enable IP Forwarding
         subprocess.run(
             [*sudo_prefix, "sysctl", "-w", "net.ipv4.ip_forward=1"], check=False

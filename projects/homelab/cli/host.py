@@ -90,6 +90,8 @@ def get_current_host_runner(node_override: str | None = None) -> BaseNodeRunner:
         return get_node_runner("macerator")
     if ctx.runtime.is_aperio:
         return get_node_runner("aperio")
+    if not ctx.runtime.is_local_workstation and ctx.runtime.node_name:
+        return get_node_runner(ctx.runtime.node_name)
 
     if ctx.runtime.is_local_workstation:
         console.print(

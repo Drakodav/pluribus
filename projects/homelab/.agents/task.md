@@ -60,3 +60,13 @@
 - [x] Issue #20: Enable Authentik SSO (free native OIDC) integration for Coolify
 - [x] Issue #20: Pass all static tests and validation gates (`ruff`, `ty`, `pytest` 33/33, `homelab validate`)
 - [x] Issue #20: Live deployment verification on `macerator` and `aperio` nodes
+
+## Phase 7: Satellite Apple Silicon Compute Node (`condensor-mini-m4`)
+- [x] Define `CondensorRunner` (`10.10.0.3`, OrbStack Ubuntu ARM64) & `CondensorHostRunner` (`10.10.0.4`, native macOS M4) in `nodes/condensor-mini-m4/`
+- [x] Register node runners and CLI aliases (`condensor`, `condensor-host`, `mini`, `mini-host`) in `nodes/registry.py`, `context.py`, `providers/ssh.py`, `providers/wireguard.py`
+- [x] Add `wg0 <-> wg0` peer-to-peer WireGuard forwarding rules to `aperio` gateway config
+- [x] Update `.env.example`, `CONTEXT.md`, `README.md`, `nodes/condensor-mini-m4/README.md`, and unit tests
+- [x] Install OrbStack & `wireguard-tools` on Mac Mini M4, provision `condensor-mini-m4` Ubuntu 24.04 ARM64 VM (`docker-ce`, `sshd`, `wg0`, Coolify SSH key, OrbStack always-on config)
+- [x] Sync `aperio` WireGuard peers and verify Backbone connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3`) and `coolify` container SSH to `10.10.0.3`
+- [ ] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & `pmset` always-on profile (requires `sudo` on Mac Mini)
+- [ ] Add `condensor-mini-m4` (`10.10.0.3`) in Coolify UI (`coolify.vlmd.cc`) as a private ARM64 compute server and verify container deployment

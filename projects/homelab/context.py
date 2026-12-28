@@ -57,7 +57,7 @@ class RuntimeInfo:
     @property
     def is_local_workstation(self) -> bool:
         """True if executing on an operator workstation outside the mesh nodes."""
-        return not self.is_macerator and not self.is_aperio
+        return self.node_name is None
 
 
 class AppContext:
@@ -125,8 +125,22 @@ class AppContext:
         if topo:
             if "aperio" in topo.gateways:
                 gw_ip = str(topo.gateways["aperio"].backbone_ip)
-            if "macerator" in topo.nodes:
-                mac_ip = str(topo.nodes["macerator"].backbone_ip)
+            profiles: dict[str, dict[str, Any]] = {}
+            for gw_name, gw in topo.gateways.items():
+                profiles[gw_name] = {
+                    "role": gw.role,
+                    "backbone_ip": str(gw.backbone_ip),
+                    "consul_endpoint": "http://127.0.0.1:8500",
+                    "fallback_consul_endpoint": f"http://{gw.backbone_ip}:8500",
+                }
+            for node_name, node in topo.nodes.items():
+                profiles[node_name] = {
+                    "role": node.role,
+                    "backbone_ip": str(node.backbone_ip),
+                    "consul_endpoint": "http://127.0.0.1:8500",
+                    "fallback_consul_endpoint": f"http://{gw_ip}:8500",
+                }
+            return profiles
 
         return {
             "aperio": {
@@ -186,6 +200,16 @@ class AppContext:
     def backbone_aperio_ip(self) -> str:
         """WireGuard backbone IP for Aperio from NODE_APERIO_BACKBONE_IP."""
         return self.get_required_env("NODE_APERIO_BACKBONE_IP")
+
+    @property
+    def backbone_condensor_ip(self) -> str:
+        """WireGuard backbone IP for Condensor Ubuntu VM from NODE_CONDENSOR_MINI_M4_BACKBONE_IP."""
+        return self.get_required_env("NODE_CONDENSOR_MINI_M4_BACKBONE_IP")
+
+    @property
+    def backbone_condensor_host_ip(self) -> str:
+        """WireGuard backbone IP for Condensor macOS host from NODE_CONDENSOR_MINI_M4_HOST_BACKBONE_IP."""
+        return self.get_required_env("NODE_CONDENSOR_MINI_M4_HOST_BACKBONE_IP")
 
     @property
     def acme_email(self) -> str:

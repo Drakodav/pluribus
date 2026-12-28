@@ -25,6 +25,17 @@ def test_load_production_topology():
     assert macerator.ssh.user == "admin"
     assert macerator.ssh.bastion == "aperio"
 
+    condensor = topo.nodes["condensor-mini-m4"]
+    assert str(condensor.backbone_ip) == "10.10.0.3"
+    assert condensor.role == "compute-worker"
+    assert condensor.headless is True
+    assert condensor.ssh.bastion == "aperio"
+
+    condensor_host = topo.nodes["condensor-mini-m4-host"]
+    assert str(condensor_host.backbone_ip) == "10.10.0.4"
+    assert condensor_host.role == "macos-host"
+    assert condensor_host.ssh.bastion == "aperio"
+
 
 def test_topology_export_yaml_and_dict():
     """Verify that HomelabTopology can be exported to valid YAML and dict representations."""

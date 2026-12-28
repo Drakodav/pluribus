@@ -9,6 +9,7 @@ import typer
 from rich.console import Console
 
 from models.topology import HomelabTopology
+from nodes.registry import resolve_node_name
 from providers.wireguard import generate_gateway_wg_conf, generate_node_wg_conf
 
 mesh_app = typer.Typer(help="WireGuard overlay mesh commands.")
@@ -32,12 +33,13 @@ def mesh_config(
 ) -> None:
     """Print the generated /etc/wireguard/wg0.conf for any node or gateway."""
     topo = HomelabTopology.load(config)
-    if target in topo.gateways:
-        conf = generate_gateway_wg_conf(target, topo.gateways[target], topo)
-    elif target in topo.nodes:
-        node = topo.nodes[target]
+    canonical = resolve_node_name(target)
+    if canonical in topo.gateways:
+        conf = generate_gateway_wg_conf(canonical, topo.gateways[canonical], topo)
+    elif canonical in topo.nodes:
+        node = topo.nodes[canonical]
         gw_name = node.ssh.bastion or next(iter(topo.gateways.keys()))
-        conf = generate_node_wg_conf(target, node, topo.gateways[gw_name], topo)
+        conf = generate_node_wg_conf(canonical, node, topo.gateways[gw_name], topo)
     else:
         console.print(f"[bold red]Unknown target '{target}'[/bold red]")
         raise typer.Exit(code=1)

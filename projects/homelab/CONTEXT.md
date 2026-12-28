@@ -16,24 +16,24 @@ A private, self-hosted infrastructure platform engineered for privacy, data sove
                       │      Oracle Cloud Always-Free VPS       │
                       │  - Traefik (HTTPS, SSL, Edge Router)    │
                       │  - Consul Server (Catalog Discovery)    │
-                      │  - WireGuard Hub Endpoint               │
+                      │  - WireGuard Hub (wg0 <-> wg0 forward)  │
                       └────────────────────┬────────────────────┘
                                            │
                                    Encrypted Backbone
                                  (WireGuard 10.10.0.0/24)
-                                           │
-                      ┌────────────────────┴────────────────────┐
-                      │            Primary Powerhouse           │
-                      │              ("macerator")              │
-                      │            i9 / 32GB RAM                │
-                      │  - PostgreSQL + pgvector (Custom Alpine)│
-                      │  - Redis (Shared Cache)                 │
-                      │  - Authentik (SSO & Forward Auth)       │
-                      │  - Immich (Photo & Video ML Stack)      │
-                      │  - Home Assistant / Mail       │
-                      │  - Consul Client Agent                  │
-                      │  - Unified Storage Root: /opt/homelab/  │
-                      └─────────────────────────────────────────┘
+              ┌────────────────────────────┼────────────────────────────┐
+              │                            │                            │
+              ▼                            ▼                            ▼
+┌──────────────────────────┐ ┌──────────────────────────┐ ┌──────────────────────────┐
+│    Primary Powerhouse    │ │   Coolify ARM64 Worker   │ │    Native macOS Host     │
+│      ("macerator")       │ │  ("condensor-mini-m4")   │ │ ("condensor-mini-m4-host")│
+│   i9 / 32GB • 10.10.0.2  │ │ OrbStack VM • 10.10.0.3  │ │ Mac Mini M4 • 10.10.0.4  │
+│  - PostgreSQL + pgvector │ │  - ARM64 Docker Engine   │ │  - Apple Silicon GPU     │
+│  - Redis / Authentik     │ │  - Coolify Remote Server │ │  - MLX / Ollama / SSH    │
+│  - Immich / HA / Mail    │ │  - Private Compute/Build │ │  - pmset Always-On       │
+│  - Coolify Control Plane │ │  - /data/coolify         │ │  - OrbStack Supervisor   │
+│  - Consul Client Agent   │ │                          │ │                          │
+└──────────────────────────┘ └──────────────────────────┘ └──────────────────────────┘
 ```
 
 ---
@@ -47,6 +47,10 @@ _Avoid_: cloud node, vps, proxy server.
 **macerator**:
 The primary on-premises powerhouse node (`10.10.0.2`) running headless (`multi-user.target`, console/backlight blanking, lid-close ignore; reversible via `homelab host gui enable`) on bare-metal hardware (Dell Inspiron i9, 32GB RAM) in the local home environment. Named after the botanical steeping process (_maceratio_), it handles heavy extraction, relational databases, vector calculations, and bulk persistent media storage.
 _Avoid_: local laptop, server, powerhouse box.
+
+**condensor-mini-m4** (aliases: `condensor`, `mini`) & **condensor-mini-m4-host** (aliases: `condensor-host`, `mini-host`):
+The satellite Apple Silicon **Mac Mini M4** (16GB RAM, `arm64`) compute node. Named after the distillation condenser, it joins the WireGuard Backbone as two complementary peers: `condensor-mini-m4` (`10.10.0.3`, an OrbStack Ubuntu 24.04 ARM64 VM acting as a private Coolify remote Docker worker) and `condensor-mini-m4-host` (`10.10.0.4`, native macOS for remote SSH and Apple Silicon GPU/MLX/Ollama workloads with always-on `pmset` power settings).
+_Avoid_: mac server, mini vm.
 
 **Backbone**:
 The private, persistent WireGuard encrypted overlay network (`10.10.0.0/24`) connecting `aperio` and `macerator` into a single secure local subnet, eliminating the need to expose private home ports or dynamic DNS directly to the public internet.
@@ -130,4 +134,13 @@ _Avoid_: basic auth, gateway security.
 - [x] Configure two-tier ingress on `aperio` Traefik with wildcard proxy for `*.apps.vlmd.cc`
 - [x] Coolify as first-class Python services with Consul catalog registration
 - [x] Manual verification of Authentik OIDC authentication, Sentinel telemetry sync
+
+### Phase 7: Satellite Apple Silicon Compute Node (`condensor-mini-m4`)
+
+- [x] Register `condensor-mini-m4` (`10.10.0.3`, OrbStack Ubuntu ARM64 VM) and `condensor-mini-m4-host` (`10.10.0.4`, native macOS M4) in declarative topology with CLI aliases
+- [x] Enable peer-to-peer `wg0 <-> wg0` WireGuard Backbone forwarding on `aperio`
+- [x] Provision OrbStack Ubuntu VM (`docker-ce`, `sshd`, `wg0`) with `start_at_login=true`, `pause_in_sleep=false`, and Coolify SSH authorization
+- [x] Sync `aperio` WireGuard peers and verify Backbone mesh connectivity (`10.10.0.1` <-> `10.10.0.2` <-> `10.10.0.3`) and Coolify container SSH
+- [ ] Activate macOS host WireGuard LaunchDaemon (`10.10.0.4`) & tighten `pmset` (`disksleep 0`, `powernap 0`) with `sudo`
+- [ ] Onboard `condensor-mini-m4` (`10.10.0.3`) as a private Coolify remote compute server in `coolify.vlmd.cc`
 
