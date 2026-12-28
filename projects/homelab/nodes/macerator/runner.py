@@ -18,7 +18,6 @@ ORDERED_SERVICES = [
     "redis",
     "postgres",
     "mail",
-    "authentik",
     "photos",
     "home-assistant",
     "pgadmin",

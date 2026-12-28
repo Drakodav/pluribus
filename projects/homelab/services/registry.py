@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
-from services.authentik.service import AuthentikService
 from services.base import BaseService
 from services.consul.service import ConsulService
 from services.coolify.service import CoolifyService
@@ -21,7 +20,6 @@ def _get_home_assistant_class() -> type[BaseService]:
 
 
 SERVICE_CLASSES: dict[str, type[BaseService]] = {
-    "authentik": AuthentikService,
     "consul": ConsulService,
     "coolify": CoolifyService,
     "mail": MailRelayService,
@@ -32,7 +30,6 @@ SERVICE_CLASSES: dict[str, type[BaseService]] = {
 }
 
 SERVICE_ALIASES: dict[str, str] = {
-    "auth": "authentik",
     "pg-admin": "pgadmin",
     "ha": "home-assistant",
     "immich": "photos",

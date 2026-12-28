@@ -101,7 +101,7 @@ A key architectural insight in this homelab is the strict separation between ser
 
 | Subdomain | Target Service | Port | Health Check Path | Exposure | Auth Strategy |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| `auth.vlmd.cc` | Authentik Server | `9000` | `/-/health/ready/` | `public` | Native Authentik Web UI / IdP |
+| `auth.apps.vlmd.cc` | Authentik Server (Coolify `homelab-core`) | `9000` | `/-/health/ready/` | `public` | Coolify Traefik (`*.apps.vlmd.cc`) + Native IdP |
 | `photos.vlmd.cc` | Immich Web & API | `2283` | `/api/server/ping` | `public` | Native Authentik OAuth2 (Web + Mobile App) |
 | `home-assistant.vlmd.cc` | Home Assistant Core | `8123` | `/manifest.json` | `public` | Native OpenID Connect (Web + Mobile App) |
 | `pgadmin.vlmd.cc` | pgAdmin 4 Web | `5050` | `/misc/ping` | `public` | Native Authentik OAuth2 (`ProxyFix` enabled) |
@@ -141,8 +141,7 @@ projects/homelab/
 │   ├── docker.py               # Compose runner with automatic sudo detection
 │   ├── ssh.py                  # SSH and Rsync with automatic bastion ProxyJump
 │   └── wireguard.py            # Dynamic wg0 configuration renderer
-├── services/                   # Modular service stacks (each with isolated compose)
-│   ├── authentik/              # Authentik Server & Worker
+├── services/                   # Remaining CLI-managed modular service stacks (migrating incrementally to Coolify)
 │   ├── base.py                 # BaseService abstract lifecycle class
 │   ├── compose_base.py         # ComposeService Docker Compose lifecycle adapter
 │   ├── consul/                 # Consul client agent
@@ -177,6 +176,11 @@ All persistent application data on `macerator` is strictly centralized under `/o
 ├── authentik/
 │   ├── certs/                 # TLS certificates for Authentik services
 │   ├── custom-templates/      # Branded authentication templates
+│   ├── media/                 # Uploaded branding/icons/media assets
+│   ├── postgres/              # Dedicated Authentik PostgreSQL 16 (pgvector) data (Coolify `homelab-core`)
+│   └── redis/                 # Dedicated Authentik Redis 7 persistence (Coolify `homelab-core`)
+├── backups/
+│   └── authentik/             # Pre-migration & cutover pg_dump / file archives
 ├── coolify/                   # Coolify developer PaaS data roots
 │   ├── applications/          # Git cloned application build trees (UID 9999:0)
 │   ├── databases/             # User-provisioned database volumes

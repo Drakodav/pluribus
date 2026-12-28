@@ -74,7 +74,11 @@
 ## Phase 8: Incremental CLI-to-Coolify Service Migration (Active)
 - [x] Migrate Coolify control plane onto official self-updating `/data/coolify/source/` layout with `docker-compose.custom.yml` preserving `/opt/homelab/coolify/{db,redis}`, upgrade `4.7.5 -> 4.7.13`, convert `CoolifyService` to non-clobbering Consul bridge, and enable Auto Updates
 - [x] Configure `macerator` as 24/7 headless `agy` Remote Control runner (ed25519 SSH key + `~/.ssh/config` across Backbone fleet, Coolify MCP synced, `proceed-in-sandbox` CLI settings)
-- [ ] Sign in to `agy` on `macerator` (`agy login --no-browser` + `agy remote-control start`) and enable Remote Control in Antigravity App on Mac Mini M4
-- [ ] Define safe service-by-service migration plan for remaining CLI-managed Compose stacks (`services/`) into Coolify dashboard (`coolify.vlmd.cc`)
-- [ ] Migrate non-foundational services one by one with zero data loss and verified health checks
+- [x] Sign in to `agy` (`1.6.4`) on `macerator` and Mac Mini M4 (`condensor-mini-m4`, `condensor-mini-m4-ide`) with Remote Control active across all 3 hosts
+- [x] Migrate **Authentik** (`auth.apps.vlmd.cc`) into Coolify (`homelab-core` / `production`, `g5xvcibfvnbcdl4ftlsx9mgy`) on `macerator` with dedicated PostgreSQL 16 (`pgvector/pgvector:pg16`) + Redis (`redis:7-alpine`) under `/opt/homelab/authentik/{postgres,redis}`, routed via Coolify Traefik (`*.apps.vlmd.cc`, deregistered legacy Consul `auth-macerator`), updated Embedded Outpost, Coolify OIDC, and `AIO Tooling` OIDC issuers to `https://auth.apps.vlmd.cc`, and removed `services/authentik/` from CLI orchestration
+- [ ] Migrate remaining CLI-managed Compose stacks (`services/`) into Coolify dashboard (`coolify.vlmd.cc`) one by one with zero data loss and verified health checks
 - [ ] Balance ARM64 compute workloads onto `condensor-mini-m4` alongside `macerator`
+
+## Backlog / Future Quality-of-Life
+- [ ] Unified remote access entry point: deploy **Nexterm** in Coolify behind Authentik OIDC (e.g. `remote.vlmd.cc`) for a single browser dashboard with SSH (`tmux` persistent sessions) across `aperio`/`macerator`/`condensor-mini-m4` and VNC Screen Sharing into the Mac Mini (`10.10.0.4:5900`)
+- [ ] Optional native-speed roaming access: install **Tailscale** across Mac Air, Mac Mini, `macerator`, `aperio`, and Pixel 9a for native macOS Screen Sharing, **Termius** SSH + `tmux`, and optional **RustDesk** mobile GUI control (including reaching the Mac Air from anywhere)

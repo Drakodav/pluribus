@@ -21,7 +21,6 @@ def test_service_registry_resolution():
     """Verify service registry discovers all services and handles aliases."""
     services = get_all_services()
     expected_services = {
-        "authentik",
         "consul",
         "coolify",
         "home-assistant",
@@ -34,7 +33,6 @@ def test_service_registry_resolution():
     assert set(services.keys()) == expected_services
 
     # Verify alias resolution
-    assert get_service("auth").name == "authentik"
     assert get_service("ha").name == "home-assistant"
     assert get_service("pg-admin").name == "pgadmin"
     assert get_service("immich").name == "photos"
@@ -115,13 +113,13 @@ def test_consul_mandatory_health_checks():
     client = ConsulClient()
 
     # Service with health_path -> HTTP check
-    authentik = get_service("authentik")
-    auth_payload = client.build_service_payload_from_object(
-        authentik, "macerator", "10.10.0.2", "vlmd.cc"
+    photos = get_service("photos")
+    photos_payload = client.build_service_payload_from_object(
+        photos, "macerator", "10.10.0.2", "vlmd.cc"
     )
-    assert "Check" in auth_payload
-    assert "HTTP" in auth_payload["Check"]
-    assert "http://10.10.0.2:9000/-/health/ready/" in auth_payload["Check"]["HTTP"]
+    assert "Check" in photos_payload
+    assert "HTTP" in photos_payload["Check"]
+    assert "http://10.10.0.2:2283/api/server/ping" in photos_payload["Check"]["HTTP"]
 
     # Service without health_path -> TCP check
     postgres = get_service("postgres")
@@ -144,10 +142,9 @@ def test_consul_mandatory_health_checks():
 
 
 def test_all_eight_services_consul_connection():
-    """Verify all 8 external services connect to Consul with health checks and Traefik routing."""
+    """Verify Consul-routed external services register health checks and Traefik tags."""
     client = ConsulClient()
     services_to_verify = [
-        ("auth", "auth", 9000, "public", "/-/health/ready/"),
         ("consul", "consul", 8500, "sso", "/v1/status/leader"),
         ("home-assistant", "home-assistant", 8123, "public", "/manifest.json"),
         ("pgadmin", "pgadmin", 5050, "public", "/misc/ping"),
@@ -266,7 +263,6 @@ def test_macerator_runner_registry_and_services():
         "redis",
         "postgres",
         "mail",
-        "authentik",
         "photos",
         "home-assistant",
         "pgadmin",

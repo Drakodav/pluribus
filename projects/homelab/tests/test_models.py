@@ -13,7 +13,7 @@ def test_load_production_topology():
     assert topo.domain == "vlmd.cc"
     assert "aperio" in topo.gateways
     assert "macerator" in topo.nodes
-    assert len(topo.services) >= 9
+    assert len(topo.services) >= 8
 
     aperio = topo.gateways["aperio"]
     assert str(aperio.backbone_ip) == "10.10.0.1"
