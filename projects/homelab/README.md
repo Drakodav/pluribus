@@ -171,9 +171,6 @@ All persistent application data on `macerator` is strictly centralized under `/o
 │   ├── media/                 # Uploaded branding/icons/media assets
 │   ├── postgres/              # Dedicated Authentik PostgreSQL 16 (pgvector) data (Coolify `homelab-core`)
 │   └── redis/                 # Dedicated Authentik Redis 7 persistence (Coolify `homelab-core`)
-├── backups/
-│   ├── authentik/             # Pre-migration & cutover pg_dump / file archives
-│   └── immich/                # Pre-migration pg_dump archive (`immich-pre-coolify-*.dump`)
 ├── coolify/                   # Coolify developer PaaS data roots
 │   ├── applications/          # Git cloned application build trees (UID 9999:0)
 │   ├── databases/             # User-provisioned database volumes
@@ -189,9 +186,7 @@ All persistent application data on `macerator` is strictly centralized under `/o
 │   ├── model-cache/           # Immich CUDA ML model cache
 │   └── redis/                 # Dedicated Valkey 9 persistence
 ├── mail/                      # Postfix spool directory (/opt/homelab/mail/spool)
-├── matterjs-server/           # Matter integration state (UID 1000:1000)
-├── pgadmin/                   # pgAdmin 4 SQLite configuration database (UID 5050:5050)
-└── postgres/                  # PostgreSQL 16 database cluster (UID 70:70)
+└── matterjs-server/           # Matter integration state (UID 1000:1000)
 ```
 
 ---
